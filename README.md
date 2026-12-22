@@ -131,7 +131,9 @@ for the page interactions; Node tests cover their behavior without a browser.
 
 ## Working with AI agents
 
-`AGENTS.md` holds the project guidance and `.agents/rules/agentic-workflow.md` the
-workflow: recon, acceptance criteria, sliced builds, then independent CI and browser
-gates. Claude Code reads its roles from `.claude/agents/`, Antigravity from
-`.agents/agents/`. Decisions are recorded in `docs/adr/`.
+`AGENTS.md` holds the project guidance. How agents work here, their shared skills and
+roles, and the checks they must pass are installed from
+[Agent-Template](https://github.com/howellsryan/Agent-Template) by its agent kit. Don't edit
+those copies: `.agents/kit.lock.json` lists them, and `node .agents/kit/kit.mjs update` brings
+in a new version. This site's own rules, skills and commands are in `.agents/rules/`,
+`.agents/skills/` and `.agents/project.md`. Decisions are recorded in `docs/adr/`.
