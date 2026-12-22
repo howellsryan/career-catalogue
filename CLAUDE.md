@@ -1,69 +1,27 @@
-# CLAUDE.md
+@AGENTS.md
 
-Guidance for AI assistants working in this repository.
+# Claude Code: Opus Orchestration Workflow
 
-## What this is
+The project guidance above (imported from `AGENTS.md`) applies to every session and subagent. The orchestration standard is [`.agents/rules/agentic-workflow.md`](.agents/rules/agentic-workflow.md). This file only maps it onto Claude Code.
 
-A Jekyll blog ("Career Catalogue") deployed to GitHub Pages at
-`https://howellsryan.github.io/career-catalogue/` (note the `/career-catalogue`
-baseurl — every internal link must go through `relative_url` / `absolute_url`).
+## Roles
 
-## Conventions that matter
+**Opus (main session)** is the orchestrator and final authority. It plans, resolves contract gaps, writes the acceptance criteria and slice plan, reviews evidence and signs off. It delegates when work splits into pieces large enough to repay a subagent's start-up reading, and makes posts, copy changes and small fixes directly.
 
-- **Posts** live in `_posts/` as `YYYY-MM-DD-slug.md`. Front matter must include
-  `layout: post`, `title`, `date` (matching the filename), `description`, and
-  `tags`. The body must **not** start with an `# H1` — the layout renders the
-  title. `scripts/lint-posts.rb` enforces all of this.
-- **Tags** come from a fixed taxonomy defined in `scripts/lint-posts.rb`
-  (`ALLOWED_TAGS`). Reuse existing tags; only add a new one there when necessary.
-- **Drafts** go in `_drafts/` (never published). Use `scripts/new-post.sh` to
-  create one and `scripts/publish.sh` to promote it into `_posts/`.
-- **Old URLs** are preserved with `redirect_from` — don't remove those lines.
-- **Practice** (`practice.html`, permalink `/practice/`) is the tools catalogue.
-  `_data/practice.yml` owns the tool names, routes, job groups and introductions;
-  `_includes/practice-header.html` shares breadcrumbs and the tool switcher across
-  all nine pages. Original tools (`retro.html`, `forecast.html`, `health.html`,
-  `one-to-ones.html`, `room.html`) include `_includes/practice-panels/*`.
-  `practice.js` initializes only the mounted tool; calculations and validation
-  live in `practice-core.js`. `practice-catalogue.js` preserves old tab bookmarks.
-  Keep `assets/css/practice.scss` on existing site tokens. Run
-  `node --test scripts/*.test.mjs` when changing these tools.
-- **Companion tools** (`work-brief.html`, `fuzzy-search.html`, `experiment.html`,
-  `demo.html`) live under `/practice/` and use the same CSS tokens. Their
-  `assets/js/*-core.js` modules hold pure validation/calculations and their
-  matching `assets/js/*.js` modules manage the page. `practice-kit.js` provides
-  browser-local persistence and export helpers. Keep user entries local, render
-  previews as text, and show storage failures so readers can export a backup.
+| Subagent | Model | Owns |
+| :--- | :--- | :--- |
+| `scout` | `haiku` | Read-only recon brief and Contract Gap Analysis |
+| `builder` | `sonnet` | One build slice and its own test layer |
+| `comment-sicko` | `haiku` | Read-only comment and suppression audit |
+| `ci-gate` | `haiku` | `scripts/ci-local.sh`, static invariants, non-browser AC checks |
+| `verifier` | `sonnet` | `scripts/ui-check.mjs`, journey walk-throughs, visual critique |
 
-## Design system
+## Full loop
 
-- All styling is in `assets/css/styles.scss` (Sass, compiled by Jekyll).
-- Colours, spacing and type are CSS custom properties on `:root`, with a light
-  default and a dark override under both `@media (prefers-color-scheme: dark)`
-  and `:root[data-theme="dark"]`. If you add a colour, define it in **all three**
-  places so the theme toggle keeps working.
-- Fonts: Newsreader (serif, body/headings) + Inter (UI), loaded from Google Fonts
-  with system fallbacks.
-
-## Building & verifying
-
-```bash
-LANG=C.UTF-8 LC_ALL=C.UTF-8 bundle exec jekyll build   # UTF-8 needed on some shells
-ruby scripts/lint-posts.rb
-gem install html-proofer -v "~> 5.0"                    # standalone, not in the Gemfile
-htmlproofer ./_site --disable-external --allow-hash-href \
-  --swap-urls "^/career-catalogue/:/"
-```
-
-The `--swap-urls` flag is required because links are `baseurl`-prefixed but
-`_site` isn't nested under `career-catalogue/`.
-
-## Gotchas
-
-- GitHub Pages pins gem versions via the `github-pages` gem; only use plugins on
-  its allow-list. `html-proofer` is intentionally NOT in the Gemfile (its native
-  deps broke the Cloudflare build); CI installs it standalone.
-- On some local shells Ruby's Sass throws `Invalid US-ASCII character` — that's a
-  locale issue, fixed by exporting a UTF-8 locale, not a code bug.
-- A stray `_site/assets/css/style.css` may appear from the Pages default theme;
-  it's unused and gitignored via `_site/`.
+1. **Recon.** Ask `scout` for a compact brief: paths, data fields, tokens, line ranges, and the Contract Gap Analysis.
+2. **Acceptance criteria and slices.** Resolve every gap, then write a numbered, testable contract: scope, out of scope, files and interfaces, verification commands (always including `scripts/ci-local.sh`), the `ui-check.mjs` page set, journeys to walk, visual criteria from `docs/design-system.md`, and whether an ADR is needed. Every subagent receives this block verbatim plus the items it owns.
+3. **Build.** Land the shared-wiring slice and commit it, then launch independent slices as parallel `builder`s with `isolation: "worktree"` and merge them. `.claude/settings.json` sets `worktree.baseRef` to `head`, so worktrees start from the current commit; uncommitted changes are not carried over.
+4. **Comment audit.** Run `comment-sicko` on the merged diff. Opus decides `HOLD` items.
+5. **Gate.** Commit, then launch `ci-gate` in the main checkout and `verifier` with `isolation: "worktree"` together, each with the AC and the commit SHA.
+6. **Sign-off.** Compare both tables to the AC. Batch fixes into one round and re-run only the gates it invalidates. Do not issue `APPROVED FOR MERGE` if browser checks were skipped or blocked for UI work, or if a visual defect remains.
+7. **Design docs.** If the AC named an ADR or design sections, one `builder` pass limited to `docs/adr/**` and `docs/design-system.md` writes them up in a separate commit.
