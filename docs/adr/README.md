@@ -7,4 +7,5 @@ Each decision is one file named `NNN-kebab-title.md`, started from [`000-templat
 | ADR | Decision | Status |
 | :--- | :--- | :--- |
 | [001](001-catalogue-shelf-design.md) | Organise the design around a shelf of subjects | Accepted |
-| [002](002-agentic-workflow.md) | Adopt the whitelabel agentic workflow | Accepted |
+| [002](002-agentic-workflow.md) | Adopt the whitelabel agentic workflow | Superseded by 003 |
+| [003](003-shared-agent-kit.md) | Install the agent workflow from Agent-Template | Accepted |

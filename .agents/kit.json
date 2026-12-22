@@ -1,0 +1,12 @@
+{
+  "packs": ["core", "design"],
+  "checks": {
+    "fast": [
+      {"name": "posts", "run": "ruby scripts/lint-posts.rb"},
+      {"name": "tool logic", "run": "node --test scripts/*.test.mjs"}
+    ],
+    "full": [
+      {"name": "ci", "run": "scripts/ci-local.sh"}
+    ]
+  }
+}

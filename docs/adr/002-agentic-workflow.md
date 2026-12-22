@@ -1,6 +1,6 @@
 # ADR-002 — Adopt the whitelabel agentic workflow
 
-- Status: Accepted
+- Status: Superseded by ADR-003
 - Date: 2026-12-22
 
 ## Context
