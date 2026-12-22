@@ -1,0 +1,58 @@
+---
+layout: default
+title: Products
+description: "Products I design, build and run: Quote to Buy, PocketRPG, XFPS, Pitch and 3site."
+permalink: /products/
+---
+<div class="wrap">
+  <header class="page-head">
+    <h1>Products</h1>
+    <p>Things I design, build and run on the side. Every one is live and opens in your browser.</p>
+  </header>
+
+  <ul class="plates">
+    {%- for product in site.data.products %}
+    <li class="plate" id="{{ product.id }}" style="--ground: {{ product.ground }}; --ink: {{ product.ink }}">
+      <img class="plate__image" src="{{ product.image | relative_url }}" alt="{{ product.alt | escape }}" width="1280" height="800"{% if forloop.index > 1 %} loading="lazy"{% endif %} decoding="async">
+      <div class="plate__body">
+        <p class="plate__kind">{{ product.kind }}</p>
+        <h2 class="plate__name">{{ product.name }}</h2>
+        <p class="plate__summary">{{ product.summary }}</p>
+        <p class="plate__detail">{{ product.detail }}</p>
+        <dl class="plate__facts">
+          {%- for fact in product.facts %}
+          <div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>
+          {%- endfor %}
+        </dl>
+        <a class="plate__action" href="{{ product.url }}">{{ product.action }}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        </a>
+      </div>
+    </li>
+    {%- endfor %}
+  </ul>
+
+  {%- for product in site.data.products %}
+  {%- if product.posts %}
+  <section class="on-site" aria-labelledby="{{ product.id }}-reading">
+    <h2 id="{{ product.id }}-reading">How {{ product.name }} is made</h2>
+    <ul>
+      {%- for url in product.posts %}
+      {%- assign post = site.posts | where: 'url', url | first %}
+      {%- if post %}
+      <li><a href="{{ post.url | relative_url }}"><strong>{{ post.title | split: ': ' | first | escape }}</strong><span>{{ post.description | escape }}</span></a></li>
+      {%- endif %}
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+
+  <section class="on-site" aria-labelledby="on-site-title">
+    <h2 id="on-site-title">On this site</h2>
+    <ul>
+      <li><a href="{{ '/practice/' | relative_url }}"><strong>Practice</strong><span>{{ site.data.practice.tools.size }} tools for delivery, team conversations and engineering trade-offs.</span></a></li>
+      <li><a href="{{ '/daily-fact/' | relative_url }}"><strong>Daily Fact</strong><span>A new fact each day, with an archive to look back through.</span></a></li>
+    </ul>
+  </section>
+</div>

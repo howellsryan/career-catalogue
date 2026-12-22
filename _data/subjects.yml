@@ -1,0 +1,18 @@
+# The five shelves. A post sits on the shelf of its FIRST tag. Every tag in
+# scripts/lint-posts.rb must belong to exactly one subject (the linter checks).
+# Colours live in assets/css/styles.scss as --subject-<id> / --subject-<id>-ink.
+- id: people
+  title: Leading people
+  tags: [leadership, engineering-management, culture, feedback, hiring, communication]
+- id: delivery
+  title: Delivery
+  tags: [agile, productivity, product]
+- id: ai
+  title: Applied AI
+  tags: [ai, azure, agentic-workflows]
+- id: craft
+  title: Engineering craft
+  tags: [engineering-practice, software-design, architecture, algorithms, testing, security, networking, projects]
+- id: life
+  title: Career and life
+  tags: [career, mindset, reflections, wellbeing]

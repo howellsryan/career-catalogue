@@ -6,27 +6,30 @@ description: "Practical tools for engineering, leadership and product: clarify w
 extra_css: /assets/css/practice.css
 ---
 
-<section class="px-hero wrap">
-  <p class="px-eyebrow">Engineering · Leadership · Product</p>
-  <h1 class="px-title">{{ site.data.practice.name }}</h1>
-  <p class="px-lead">Put an idea to work. Choose a tool for the conversation, decision or engineering problem in front of you, and leave with something you can use.</p>
-</section>
+<header class="page-head wrap">
+  <h1>{{ site.data.practice.name }}</h1>
+  <p>Put an idea to work. Choose a tool for the conversation, decision or engineering problem in front of you, and leave with something you can use.</p>
+</header>
 
 <div class="wrap px px-catalogue">
   {% for group in site.data.practice.groups %}
   <section class="px-tool-group" aria-labelledby="practice-{{ group.id }}">
-    <h2 id="practice-{{ group.id }}">{{ group.title }}</h2>
-    <p class="px-section-lead">{{ group.description }}</p>
-    <div class="px-catalogue-grid">
+    <div class="px-tool-group__intro">
+      <h2 id="practice-{{ group.id }}">{{ group.title }}</h2>
+      <p>{{ group.description }}</p>
+    </div>
+    <ul class="px-tool-list">
       {% assign group_tools = site.data.practice.tools | where: 'group', group.id %}
       {% for tool in group_tools %}
-      <a class="px-catalogue-card" href="{{ tool.url | relative_url }}">
-        <h3>{{ tool.title | escape }} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M3 8h10M8 3l5 5-5 5"/></svg></span></h3>
-        <p>{{ tool.when | escape }}</p>
-        <p class="px-card-outcome"><span>You leave with</span>{{ tool.outcome | escape }}</p>
-      </a>
+      <li>
+        <a href="{{ tool.url | relative_url }}">
+          <h3>{{ tool.title | escape }}</h3>
+          <p>{{ tool.when | escape }}</p>
+          <p class="px-tool-list__outcome"><span>You leave with</span> {{ tool.outcome | escape }}</p>
+        </a>
+      </li>
       {% endfor %}
-    </div>
+    </ul>
   </section>
   {% endfor %}
   <p class="px-foot">Tools run in your browser. Each tool explains what stays on this device. Copy or download work you want to keep or share.</p>

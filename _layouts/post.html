@@ -1,42 +1,74 @@
 ---
 layout: default
 ---
-<article class="post wrap wrap--reading">
-  <header class="post__header">
-    <a class="post__back" href="{{ '/' | relative_url }}">← All writing</a>
-    <h1 class="post__title">{{ page.title }}</h1>
-    <div class="post__meta">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
-      <span class="post__dot" aria-hidden="true">·</span>
-      <span>{% include reading-time.html content=content %}</span>
+{%- include subject.html tags=page.tags -%}
+{%- for post in site.posts -%}
+  {%- if post.url == page.url -%}{%- assign number = site.posts.size | minus: forloop.index0 | prepend: '000' | slice: -3, 3 -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- assign page_subject = subject -%}
+<article class="post" data-subject="{{ page_subject.id }}">
+  <header class="post-cover">
+    <div class="wrap post-cover__inner">
+      <p class="post-cover__shelf"><span>{{ number }}</span> <a href="{{ '/tags/#subject-' | append: page_subject.id | relative_url }}">{{ page_subject.title }}</a></p>
+      <h1 class="post-cover__title">{{ page.title | escape }}</h1>
+      {% if page.description %}<p class="post-cover__desc">{{ page.description | escape }}</p>{% endif %}
+      <p class="post-cover__meta">
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
+        <span>{% include reading-time.html content=content %}</span>
+      </p>
     </div>
-    {% if page.tags and page.tags.size > 0 %}
-    <ul class="post__tags">
+  </header>
+
+  <div class="wrap post-layout">
+    <details class="toc" id="toc" hidden>
+      <summary>Contents</summary>
+      <nav aria-label="Contents"><ol></ol></nav>
+    </details>
+    <div class="post__body prose" id="post-body">
+      {{ content }}
+    </div>
+  </div>
+
+  <footer class="wrap post-footer">
+    {% if page.tags.size > 0 %}
+    <ul class="tag-row" aria-label="Topics">
       {% for tag in page.tags %}
       <li><a class="tag-pill" href="{{ '/tags/#' | append: tag | relative_url }}">{{ tag | replace: '-', ' ' }}</a></li>
       {% endfor %}
     </ul>
     {% endif %}
-  </header>
 
-  <div class="post__body prose">
-    {{ content }}
-  </div>
-
-  <footer class="post__footer">
-    <nav class="post-nav" aria-label="More posts">
+    <nav class="post-nav" aria-label="Neighbouring posts">
       {% if page.previous %}
-      <a class="post-nav__item post-nav__item--prev" href="{{ page.previous.url | relative_url }}">
-        <span class="post-nav__dir">← Previous</span>
-        <span class="post-nav__title">{{ page.previous.title }}</span>
+      <a class="post-nav__item" rel="prev" href="{{ page.previous.url | relative_url }}">
+        <span class="post-nav__dir">Previous</span>
+        <span class="post-nav__title">{{ page.previous.title | escape }}</span>
       </a>
       {% endif %}
       {% if page.next %}
-      <a class="post-nav__item post-nav__item--next" href="{{ page.next.url | relative_url }}">
-        <span class="post-nav__dir">Next →</span>
-        <span class="post-nav__title">{{ page.next.title }}</span>
+      <a class="post-nav__item post-nav__item--next" rel="next" href="{{ page.next.url | relative_url }}">
+        <span class="post-nav__dir">Next</span>
+        <span class="post-nav__title">{{ page.next.title | escape }}</span>
       </a>
       {% endif %}
     </nav>
+
+    <section class="same-shelf" aria-labelledby="same-shelf-title">
+      <h2 id="same-shelf-title">Also in {{ page_subject.title | downcase | replace: 'ai', 'AI' }}</h2>
+      <ul class="entries">
+        {%- assign shown = 0 -%}
+        {%- for post in site.posts -%}
+          {%- if post.url == page.url -%}{%- continue -%}{%- endif -%}
+          {%- include subject.html tags=post.tags -%}
+          {%- if subject.id == page_subject.id -%}
+            {%- assign post_number = site.posts.size | minus: forloop.index0 -%}
+            {% include post-row.html post=post number=post_number %}
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endif -%}
+          {%- if shown == 3 -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </section>
   </footer>
 </article>
+<script src="{{ '/assets/js/post.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

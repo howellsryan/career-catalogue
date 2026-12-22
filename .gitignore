@@ -13,3 +13,6 @@ Gemfile.lock
 .DS_Store
 Thumbs.db
 *.swp
+
+# Local check tooling (axe-core for scripts/ui-check.mjs)
+node_modules/

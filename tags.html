@@ -1,33 +1,43 @@
 ---
 layout: page
 title: Topics
-subtitle: Browse every post by theme.
+subtitle: Every post, sorted onto its shelves.
 permalink: /tags/
+wide: true
 ---
-
-{% comment %} Sort tags alphabetically for a stable cloud + index. {% endcomment %}
-{% assign sorted_tags = site.tags | sort %}
-
-<div class="tag-cloud">
-  {% for tag in sorted_tags %}
-    {% assign name = tag | first %}
-    {% assign posts = tag | last %}
-    <a class="tag-pill" href="#{{ name }}">{{ name | replace: '-', ' ' }} <span class="tag-group__count">{{ posts.size }}</span></a>
-  {% endfor %}
-</div>
-
-{% for tag in sorted_tags %}
-  {% assign name = tag | first %}
-  {% assign posts = tag | last %}
-  <section class="tag-group" id="{{ name }}">
-    <h2 class="tag-group__title">{{ name | replace: '-', ' ' }} <span class="tag-group__count">· {{ posts.size }} post{% if posts.size != 1 %}s{% endif %}</span></h2>
-    <ul>
-      {% for post in posts %}
-      <li>
-        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time>
-      </li>
-      {% endfor %}
+{%- assign sorted_tags = site.tags | sort -%}
+<div class="shelves">
+  {%- for subject in site.data.subjects %}
+  <section class="shelf-group" id="subject-{{ subject.id }}" data-subject="{{ subject.id }}" aria-labelledby="subject-{{ subject.id }}-title">
+    <h2 id="subject-{{ subject.id }}-title">{{ subject.title }}</h2>
+    <ul class="tag-row">
+      {%- for tag in sorted_tags %}
+      {%- assign name = tag | first %}
+      {%- if subject.tags contains name %}
+      {%- assign posts = tag | last %}
+      <li><a class="tag-pill" href="#{{ name }}">{{ name | replace: '-', ' ' }} <span>{{ posts.size }}</span></a></li>
+      {%- endif %}
+      {%- endfor %}
     </ul>
+    <div class="tag-groups">
+      {%- for tag in sorted_tags %}
+      {%- assign name = tag | first %}
+      {%- if subject.tags contains name %}
+      {%- assign posts = tag | last %}
+      <section class="tag-group" id="{{ name }}">
+        <h3>{{ name | replace: '-', ' ' }}</h3>
+        <ul>
+          {%- for post in posts %}
+          <li>
+            <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+      {%- endfor %}
+    </div>
   </section>
-{% endfor %}
+  {%- endfor %}
+</div>

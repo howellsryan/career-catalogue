@@ -1,0 +1,9 @@
+{%- comment -%}
+  Finds the subject (shelf) for a post from its first tag and assigns it to
+  `subject`. Usage: {% include subject.html tags=post.tags %}{{ subject.title }}
+{%- endcomment -%}
+{%- assign subject = site.data.subjects | last -%}
+{%- assign first_tag = include.tags | first -%}
+{%- for candidate in site.data.subjects -%}
+  {%- if candidate.tags contains first_tag -%}{%- assign subject = candidate -%}{%- break -%}{%- endif -%}
+{%- endfor -%}

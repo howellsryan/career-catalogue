@@ -1,0 +1,98 @@
+# Products shown on /products/ and in the home page strip, in display order.
+# `ground` and `ink` come from the product's own branding, not the site tokens.
+# Screenshots are 1280x800 WebP files in assets/img/products/.
+- id: quote-to-buy
+  name: Quote to Buy
+  kind: Insurance platform
+  url: https://quotetobuy.com/
+  domain: quotetobuy.com
+  action: Visit Quote to Buy
+  ground: "#1b0f33"
+  ink: "#ffffff"
+  image: /assets/img/products/quote-to-buy.webp
+  alt: The Quote to Buy home page, with a card for uploading a document, talking or typing to start a car insurance quote.
+  summary: A whitelabel quote-to-buy engine for UK insurers, from the first question to a bound policy.
+  detail: >-
+    Upload a document, talk or type, and AI fills in the quote for you to check.
+    One journey engine runs six kinds of cover, each under its own brand. The live
+    demos use fictional insurers, so you can take one all the way through.
+  facts:
+    - { value: "6", label: insurance products }
+    - { value: "3", label: ways to start a quote }
+    - { value: "1", label: engine behind every brand }
+- id: pocketrpg
+  name: PocketRPG
+  kind: Browser game
+  url: https://pocketrpg.co.uk/
+  domain: pocketrpg.co.uk
+  action: Play PocketRPG
+  ground: "#1c150c"
+  ink: "#f6ead0"
+  image: /assets/img/products/pocketrpg.webp
+  alt: The PocketRPG home page, showing the green-skinned world boss General Kragor beside a play as guest button.
+  summary: A medieval idle RPG that keeps going while you're away.
+  detail: >-
+    Train skills, finish quests and take on raids, all on a 600ms tick. It's free,
+    works on phones and desktops, and lets you start as a guest.
+  facts:
+    - { value: "25", label: skills }
+    - { value: "168", label: quests }
+    - { value: "6", label: raids }
+  posts:
+    - /pocketrpg-deepdive/
+    - /building-a-free-chatbot/
+    - /benchmarking-jev/
+- id: xfps
+  name: XFPS
+  kind: Browser game
+  url: https://xfps.app/
+  domain: xfps.app
+  action: Play XFPS
+  ground: "#12202b"
+  ink: "#ffffff"
+  image: /assets/img/products/xfps.webp
+  alt: First-person view in XFPS, holding a rifle in a container yard with warehouses beyond.
+  summary: A free first-person shooter against bots, in a browser tab.
+  detail: >-
+    Team deathmatch, free-for-all, search and destroy, and zombies. Built with Godot,
+    with keyboard, gamepad and touch controls, so it plays on a phone as well.
+  facts:
+    - { value: "4", label: modes }
+    - { value: "7", label: maps }
+    - { value: "38", label: weapon finishes to earn }
+- id: pitch
+  name: Pitch
+  kind: Browser game
+  url: https://pitch.rlh.workers.dev/
+  domain: Pitch
+  action: Play Pitch
+  ground: "#07150f"
+  ink: "#f1f6ee"
+  image: /assets/img/products/pitch.webp
+  alt: The Pitch club chooser, a grid of European clubs with their squad ratings and transfer budgets.
+  summary: A football career simulator. Pick a club and take it through the seasons.
+  detail: >-
+    Set tactics, work the transfer market, bring players through the academy, then
+    watch the match or skip to the result. No account needed; careers save in your browser.
+  facts:
+    - { value: "9", label: leagues }
+    - { value: "181", label: clubs }
+    - { value: "14", label: formations }
+- id: 3site
+  name: 3site
+  kind: Web design service
+  url: https://3site.co.uk/
+  domain: 3site.co.uk
+  action: Visit 3site
+  ground: "#070918"
+  ink: "#eef2ff"
+  image: /assets/img/products/3site.webp
+  alt: The 3site showcase, a grid of website designs to open and compare.
+  summary: Websites for small businesses, designed and built for £0.
+  detail: >-
+    Choose a style from working designs in a 3D showcase and get a finished site.
+    You only pay for hosting, at a flat monthly price.
+  facts:
+    - { value: "£0", label: to design and build }
+    - { value: "£1.99", label: a month for hosting }
+    - { value: "12", label: designs to explore }

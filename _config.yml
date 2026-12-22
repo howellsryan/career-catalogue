@@ -57,6 +57,7 @@ exclude:
   - Gemfile.lock
   - README.md
   - CLAUDE.md
+  - AGENTS.md
   - LICENSE
   - vendor
   - scripts
