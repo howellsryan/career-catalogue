@@ -1,0 +1,8 @@
+# Primary navigation, in order. `section: true` keeps the item highlighted on
+# pages nested below its URL.
+- { title: Writing, url: / }
+- { title: Products, url: /products/ }
+- { title: Practice, url: /practice/, section: true }
+- { title: Topics, url: /tags/ }
+- { title: Daily Fact, url: /daily-fact/ }
+- { title: About, url: /about/ }

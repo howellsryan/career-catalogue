@@ -52,7 +52,8 @@ Anything in `_drafts/` is never published, so half-finished pieces are safe to c
 ### Tag taxonomy
 
 Keep tags consistent so the [Topics](https://howellsryan.github.io/career-catalogue/tags/)
-page stays useful. Current vocabulary (extend it in `scripts/lint-posts.rb` when you
+page stays useful. The **first tag** decides which shelf the post sits on and its colour
+(see `_data/subjects.yml`). Current vocabulary (extend it in `scripts/lint-posts.rb` when you
 genuinely need a new one):
 
 `leadership` · `engineering-management` · `agile` · `ai` · `engineering-practice` ·
@@ -78,17 +79,14 @@ bundle exec jekyll serve --drafts   # include work-in-progress drafts
 ### Checks
 
 ```bash
-node --test scripts/*.test.mjs      # Daily Fact interactions and Practice calculations
-ruby scripts/lint-posts.rb          # validates front matter + tags
-bundle exec jekyll build
+gem install html-proofer -v "~> 5.0"   # once; deliberately not in the Gemfile
+scripts/ci-local.sh                    # unit tests, front matter, build, internal links
 
-# Link check (html-proofer is installed standalone, not via the Gemfile):
-gem install html-proofer -v "~> 5.0"
-htmlproofer ./_site --disable-external --allow-hash-href \
-  --swap-urls "^/career-catalogue/:/"
+npm install --no-save --no-package-lock axe-core@4   # once; Playwright is also needed
+node scripts/ui-check.mjs              # desktop and phone, light and dark, against _site
 ```
 
-CI (`.github/workflows/ci.yml`) runs all three on every pull request.
+CI (`.github/workflows/ci.yml`) runs the same steps as `ci-local.sh` on every pull request.
 
 ---
 
@@ -97,10 +95,14 @@ CI (`.github/workflows/ci.yml`) runs all three on every pull request.
 | Piece                 | Where                                             |
 | --------------------- | ------------------------------------------------- |
 | Layouts               | `_layouts/` (`default`, `post`, `page`)           |
-| Partials              | `_includes/` (`head`, `header`, `footer`, `reading-time`) |
-| Design system / CSS   | `assets/css/styles.scss` (light + dark themes)    |
+| Partials              | `_includes/` (`head`, `header`, `footer`, `post-row`, `subject`, `reading-time`) |
+| Navigation            | `_data/navigation.yml` |
+| Design system / CSS   | `assets/css/styles.scss` (light + dark themes), documented in `docs/design-system.md` |
 | Theme toggle          | `assets/js/theme.js`                              |
-| Home (search + list)  | `index.html` — rendered at build time, filtered client-side |
+| Home (shelf + index)  | `index.html` and `assets/js/home.js` — rendered at build time, filtered client-side |
+| Subjects              | `_data/subjects.yml` — groups tags into the five coloured shelves |
+| Products              | `products.html` and `_data/products.yml` — also feeds the home strip and footer |
+| Post contents, copy   | `assets/js/post.js` |
 | Practice catalogue    | `practice.html` and `_data/practice.yml` — nine tools grouped by the reader's job |
 | Shared tool header    | `_includes/practice-header.html` — breadcrumbs, tool switcher and expected output |
 | Original tools        | `retro.html`, `forecast.html`, `health.html`, `one-to-ones.html`, `room.html` — individual tool pages |
@@ -126,3 +128,10 @@ the tools usable and show a warning to export before leaving. The fuzzy-search
 lab runs entirely in the browser and does not make model requests. Each tool
 has a separate `*-core.js` module for validation/calculations and a `*.js` module
 for the page interactions; Node tests cover their behavior without a browser.
+
+## Working with AI agents
+
+`AGENTS.md` holds the project guidance and `.agents/rules/agentic-workflow.md` the
+workflow: recon, acceptance criteria, sliced builds, then independent CI and browser
+gates. Claude Code reads its roles from `.claude/agents/`, Antigravity from
+`.agents/agents/`. Decisions are recorded in `docs/adr/`.

@@ -2,108 +2,124 @@
 layout: default
 title: Writing
 ---
-
-<section class="hero wrap">
-  <h1 class="hero__title">{{ site.tagline }}</h1>
-  <p class="hero__lead">{{ site.description }}</p>
-  <p class="hero__aside">There is also <a href="{{ '/practice/' | relative_url }}">Practice</a> — a small kit for the fortnight, kept separate from the writing.</p>
+{%- assign total = site.posts.size -%}
+<section class="hero">
+  <div class="wrap hero__inner">
+    <h1 class="hero__title">{{ total }} notes on leading teams, shipping software and working with AI</h1>
+    <p class="hero__lead">I’m Ryan, an engineering manager. I write down what the job teaches me, and build <a href="{{ '/products/' | relative_url }}">products</a> of my own on the side.</p>
+  </div>
 </section>
 
-<div class="wrap">
-  <div class="controls">
-    <div class="search">
-      <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input id="search_input" type="search" placeholder="Search by title, topic or keyword…"
-             aria-label="Search writing" autocomplete="off">
+<section class="shelf" aria-labelledby="shelf-title">
+  <h2 id="shelf-title" class="visually-hidden">The shelf</h2>
+  <div class="shelf__scroll" id="shelf">
+    <ul class="shelf__books">
+      {%- for post in site.posts -%}
+      {%- include subject.html tags=post.tags -%}
+      {%- assign short_title = post.title | split: ': ' | first -%}
+      {%- assign words = post.content | strip_html | number_of_words -%}
+      {%- assign minutes = words | divided_by: 220 | plus: 1 | at_most: 10 -%}
+      {%- assign number = total | minus: forloop.index0 -%}
+      <li class="book{% if short_title.size > 24 %} book--wide{% endif %}" data-subject="{{ subject.id }}" data-url="{{ post.url | relative_url }}" style="--minutes: {{ minutes }}; --i: {{ forloop.index0 | at_most: 40 }}">
+        <a class="book__spine" href="{{ post.url | relative_url }}" title="{{ post.title | escape }}">
+          <span class="book__title">{{ short_title | escape }}</span>
+          <span class="book__no" aria-hidden="true">{{ number | prepend: '000' | slice: -3, 3 }}</span>
+        </a>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  <div class="shelf__edge" aria-hidden="true"></div>
+</section>
+
+<section class="wrap index" aria-labelledby="index-title">
+  <div class="controls" id="controls">
+    <fieldset class="subjects">
+      <legend class="visually-hidden">Subject</legend>
+      <label class="subject-chip"><input type="radio" name="subject" value="" checked><span>Everything</span></label>
+      {%- for subject in site.data.subjects %}
+      <label class="subject-chip" data-subject="{{ subject.id }}"><input type="radio" name="subject" value="{{ subject.id }}"><span>{{ subject.title }}</span></label>
+      {%- endfor %}
+    </fieldset>
+    <div class="shelf-nudge">
+      <button class="icon-btn" type="button" id="shelf-back" aria-label="Scroll shelf back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon-btn" type="button" id="shelf-forward" aria-label="Scroll shelf forward"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="sort-controls">
-      <label class="visually-hidden" for="sort-order">Sort order</label>
-      <select id="sort-order" aria-label="Sort order">
+  </div>
+
+  <div class="index__head">
+    <h2 id="index-title">All writing</h2>
+    <div class="index__tools">
+      <div class="search">
+        <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.5-4.5"></path>
+        </svg>
+        <input id="search_input" type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off">
+      </div>
+      <select id="sort-order" class="select" aria-label="Sort order">
         <option value="date-desc">Newest first</option>
         <option value="date-asc">Oldest first</option>
-        <option value="title-asc">Title (A–Z)</option>
+        <option value="title-asc">Title, A to Z</option>
       </select>
     </div>
   </div>
+  <p class="index__count" id="results-meta" role="status" aria-live="polite"></p>
 
-  <p class="results-meta" id="results-meta"></p>
-
-  <ul class="post-list" id="post-list">
-    {% for post in site.posts %}
-    <li class="post-card"
-        data-title="{{ post.title | escape | downcase }}"
-        data-tags="{{ post.tags | join: ' ' | downcase }}"
-        data-desc="{{ post.description | escape | downcase }}"
-        data-date="{{ post.date | date: '%s' }}">
-      <a class="post-card__link" href="{{ post.url | relative_url }}">
-        <span class="post-card__date">{{ post.date | date: "%-d %b %Y" }}</span>
-        <h2 class="post-card__title">{{ post.title }}</h2>
-        {% if post.description %}<p class="post-card__desc">{{ post.description }}</p>{% endif %}
-      </a>
-      {% if post.tags.size > 0 %}
-      <ul class="tag-row">
-        {% for tag in post.tags %}
-        <li><a class="tag-pill" href="{{ '/tags/#' | append: tag | relative_url }}">{{ tag | replace: '-', ' ' }}</a></li>
-        {% endfor %}
-      </ul>
-      {% endif %}
-    </li>
-    {% endfor %}
+  <ul class="entries" id="post-list">
+    {%- for post in site.posts -%}
+    {%- assign number = total | minus: forloop.index0 -%}
+    {% include post-row.html post=post number=number %}
+    {%- endfor -%}
   </ul>
 
+  <button class="btn index__more" id="show-all" type="button" hidden>Show all {{ total }} posts</button>
+
   <div class="empty-state" id="empty-state" hidden>
-    <p>No writing matches your search.</p>
+    <p>Nothing on the shelf matches that. Try a shorter word or another subject.</p>
+    <button class="btn" type="button" id="clear-filters">Clear search and subject</button>
   </div>
-</div>
+</section>
 
-<script>
-  (function () {
-    var input = document.getElementById('search_input');
-    var sortSel = document.getElementById('sort-order');
-    var list = document.getElementById('post-list');
-    var empty = document.getElementById('empty-state');
-    var meta = document.getElementById('results-meta');
-    var cards = Array.prototype.slice.call(list.querySelectorAll('.post-card'));
-    var total = cards.length;
+<section class="wrap home-products" aria-labelledby="home-products-title">
+  <div class="section-head">
+    <h2 id="home-products-title">Things I’ve built</h2>
+    <a class="arrow-link" href="{{ '/products/' | relative_url }}">See all products</a>
+  </div>
+  <ul class="product-strip">
+    {%- for product in site.data.products %}
+    <li>
+      <a class="product-tile" href="{{ '/products/#' | append: product.id | relative_url }}">
+        <img src="{{ product.image | relative_url }}" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        <span class="product-tile__name">{{ product.name }}</span>
+        <span class="product-tile__kind">{{ product.kind }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
 
-    function apply() {
-      var q = input.value.trim().toLowerCase();
-      var tokens = q ? q.split(/\s+/) : [];
-      var visible = 0;
+<section class="home-practice" aria-labelledby="home-practice-title">
+  <div class="wrap home-practice__inner">
+    <div class="home-practice__intro">
+      <h2 id="home-practice-title">Put it to use</h2>
+      <p>{{ site.data.practice.tools.size }} small tools for the conversations and decisions I write about. They run in your browser and need no account.</p>
+      <a class="btn btn--solid" href="{{ '/practice/' | relative_url }}">Open Practice</a>
+    </div>
+    <div class="home-practice__groups">
+      {%- for group in site.data.practice.groups %}
+      <div>
+        <h3>{{ group.title }}</h3>
+        <ul>
+          {%- assign group_tools = site.data.practice.tools | where: 'group', group.id -%}
+          {%- for tool in group_tools %}
+          <li><a href="{{ tool.url | relative_url }}">{{ tool.title | escape }}</a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
 
-      cards.forEach(function (card) {
-        var hay = card.dataset.title + ' ' + card.dataset.tags + ' ' + card.dataset.desc;
-        var match = tokens.every(function (t) { return hay.indexOf(t) !== -1; });
-        card.hidden = !match;
-        if (match) visible++;
-      });
-
-      // Sort the currently-ordered nodes.
-      var order = sortSel.value;
-      var sorted = cards.slice().sort(function (a, b) {
-        if (order === 'title-asc') return a.dataset.title.localeCompare(b.dataset.title);
-        var da = +a.dataset.date, db = +b.dataset.date;
-        return order === 'date-asc' ? da - db : db - da;
-      });
-      sorted.forEach(function (card) { list.appendChild(card); });
-
-      empty.hidden = visible !== 0;
-      meta.textContent = q
-        ? visible + ' of ' + total + ' posts'
-        : total + ' posts';
-    }
-
-    input.addEventListener('input', apply);
-    sortSel.addEventListener('change', apply);
-
-    // Preserve deep-link search via ?query
-    var initial = decodeURIComponent(location.search.replace(/^\?/, '').replace(/\+/g, ' '));
-    if (initial) input.value = initial;
-
-    apply();
-  })();
-</script>
+<script src="{{ '/assets/js/home.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

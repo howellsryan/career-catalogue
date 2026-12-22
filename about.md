@@ -16,8 +16,9 @@ more reflective (passion and burnout, living in the present), and a growing set
 is technical: retrieval-augmented generation, semantic caching, MCP servers,
 fuzzy search, and the lessons from running squads of AI agents.
 
-On the side, I experiment with AI and have been investigating agentic workflows
-through my game **PocketRPG**, which is played by 100s of people world-wide.
+On the side, I build [products]({{ '/products/' | relative_url }}) and experiment
+with AI. A lot of what I write about agentic workflows comes from my game
+**PocketRPG**, which is played by 100s of people world-wide.
 
 Alongside the essays there is [Practice]({{ '/practice/' | relative_url }}): a retro
 opener, a Monte Carlo forecast, a team health check, one-to-one questions, and a

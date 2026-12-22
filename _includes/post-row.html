@@ -1,0 +1,22 @@
+{%- comment -%}
+  One catalogue entry. Usage: {% include post-row.html post=post number=38 %}
+{%- endcomment -%}
+{%- include subject.html tags=include.post.tags -%}
+{%- assign padded = include.number | prepend: '000' | slice: -3, 3 -%}
+<li class="entry" data-subject="{{ subject.id }}"
+    data-title="{{ include.post.title | escape | downcase }}"
+    data-tags="{{ include.post.tags | join: ' ' | replace: '-', ' ' | downcase }}"
+    data-desc="{{ include.post.description | escape | downcase }}"
+    data-date="{{ include.post.date | date: '%s' }}">
+  <a class="entry__link" href="{{ include.post.url | relative_url }}">
+    <span class="entry__no">{{ padded }}</span>
+    <span class="entry__main">
+      <span class="entry__title">{{ include.post.title | escape }}</span>
+      <span class="entry__desc">{{ include.post.description | escape }}</span>
+    </span>
+    <span class="entry__meta">
+      <span class="entry__subject">{{ subject.title }}</span>
+      <time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: "%-d %b %Y" }}</time>
+    </span>
+  </a>
+</li>

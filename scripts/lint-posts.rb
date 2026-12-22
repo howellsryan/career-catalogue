@@ -20,6 +20,12 @@ posts = Dir[File.join(root, "_posts", "*.md")].sort
 errors = []
 unknown_tags = Hash.new { |h, k| h[k] = [] }
 
+subjects = YAML.safe_load(File.read(File.join(root, "_data", "subjects.yml"), encoding: "UTF-8"))
+ALLOWED_TAGS.each do |tag|
+  homes = subjects.select { |subject| subject["tags"].include?(tag) }.map { |subject| subject["id"] }
+  errors << "tag #{tag.inspect} must be on one shelf in _data/subjects.yml, found #{homes.size}" if homes.size != 1
+end
+
 if posts.empty?
   warn "No posts found in _posts/"
   exit 1
