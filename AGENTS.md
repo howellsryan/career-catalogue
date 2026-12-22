@@ -1,6 +1,6 @@
 # Career Catalogue
 
-<!-- agent-kit:start 2.0.0 — managed by .agents/kit/kit.mjs; edit it in the template, not here -->
+<!-- agent-kit:start 2.1.0 — managed by .agents/kit/kit.mjs; edit it in the template, not here -->
 ## How agents work here
 
 *Started by another agent as a subagent? Skip this section; follow your role file and your brief.*

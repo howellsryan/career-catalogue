@@ -1,8 +1,8 @@
 {
   "name": "agent-kit",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "source": "https://github.com/howellsryan/Agent-Template.git",
-  "digest": "e1b04c0e5e2307432aa6cf6be101787b98239b56aa172ede0532a15bbe05e207",
+  "digest": "f9fcc461eb51ceea225a4aec1277fde1fceb45ef6bcdf4c58f1b6f863535f647",
   "packs": {
     "core": "The chief-of-staff way of working: planning, debugging, proof, comments, guidance and prose",
     "design": "Visual direction and interface review, from Anthropic and Vercel under their own licences"

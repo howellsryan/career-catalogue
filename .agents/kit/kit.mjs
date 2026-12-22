@@ -20,6 +20,8 @@ const HOOK_EVENTS = {
   Stop: null,
 }
 const BLOCK = /<!-- agent-kit:start[^\n]*-->\n[\s\S]*?<!-- agent-kit:end -->/
+const ATTRIBUTES_FILE = '.gitattributes'
+const ATTRIBUTES_BLOCK = /# agent-kit:start[\s\S]*?# agent-kit:end/
 const PROJECT_HEADINGS = ['Commands', 'Proof', 'High-risk areas', 'Where things live', 'Delivery']
 const CONTEXT_BUDGET = 16_000
 const USAGE = `In a repository that uses the kit:
@@ -94,6 +96,17 @@ function placeBlock(text, block) {
   if (BLOCK.test(text)) return text.replace(BLOCK, () => block)
   const title = /^# [^\n]*\n/.exec(text)?.[0] ?? ''
   return `${title}${title ? '\n' : ''}${block}\n\n${text.slice(title.length).trimStart()}`
+}
+
+function renderAttributes(names, links) {
+  const copies = names.map(name => name.replace(/^(\.agents\/(?:kit|skills\/[^/]+))\/.+/, '$1/**'))
+  const patterns = [...new Set([...copies, ...links.map(skill => `.claude/skills/${skill}`)])].sort()
+  return ['# agent-kit:start (installed copies, collapsed in GitHub reviews)', ...patterns.map(name => `${name} linguist-generated=true`), '# agent-kit:end'].join('\n')
+}
+
+function placeAttributes(text, block) {
+  if (ATTRIBUTES_BLOCK.test(text)) return text.replace(ATTRIBUTES_BLOCK, () => block)
+  return `${text.trimEnd()}${text.trim() ? '\n\n' : ''}${block}\n`
 }
 
 const isKitHook = entry => (entry.hooks ?? []).some(hook => hook.command?.includes(HOOK_SCRIPT))
@@ -194,6 +207,8 @@ function sync(root, force) {
   fs.writeFileSync(guide, placeBlock(readText(guide) ?? `# ${path.basename(root)}\n`, block))
   const settings = path.join(root, '.claude', 'settings.json')
   writeJson(settings, mergeSettings(readJson(settings, {})))
+  const attributes = path.join(root, ATTRIBUTES_FILE)
+  fs.writeFileSync(attributes, placeAttributes(readText(attributes) ?? '', renderAttributes(Object.keys(files), links)))
   const hashes = Object.entries(files).map(([name, content]) => [name, sha256(content)]).sort(([a], [b]) => a < b ? -1 : 1)
   writeJson(path.join(root, LOCK_FILE), {
     source: manifest.source,
@@ -234,6 +249,9 @@ function checkFiles(root, lock, manifest) {
   }
   for (const name of manifest.retired) {
     if (fs.existsSync(path.join(root, name))) problems.push(`${name} belongs to an older workflow; delete it`)
+  }
+  if (!(readText(path.join(root, ATTRIBUTES_FILE)) ?? '').includes(renderAttributes(Object.keys(lock.files), lock.links))) {
+    problems.push(`the agent-kit block in ${ATTRIBUTES_FILE} is missing or was edited; restore it, or run: node .agents/kit/kit.mjs update --force`)
   }
   const ignored = git(root, ['check-ignore', '--no-index', ...Object.keys(lock.files), CONFIG_FILE, LOCK_FILE, PROJECT_FILE])
   if (ignored) problems.push(`.gitignore hides kit files: ${ignored.split('\n').slice(0, 5).join(', ')}`)
@@ -311,7 +329,7 @@ function update(root, args) {
     const cloned = git(scratch, ['clone', '--quiet', '--depth', '1', ...ref ? ['--branch', ref] : [], lock.source, checkout])
     if (cloned === null) throw new Error(`Could not clone ${lock.source}${ref ? ` at ${ref}` : ''}`)
     const latest = readJson(path.join(checkout, 'kit', 'manifest.json'))
-    if (latest.digest === lock.digest) {
+    if (latest.digest === lock.digest && !args.includes('--force')) {
       say(`Agent kit ${lock.version} is the latest version.`)
       return 0
     }
