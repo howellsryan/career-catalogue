@@ -2,7 +2,7 @@ import { market, symbols } from "./market.js";
 import { initial, settle, decide, shortlist } from "./trader.js";
 
 export async function run(storage, env, day, load = market, research = decide) {
-  if (!env.OPENAI_API_KEY || env.OPENAI_BUDGET_ENFORCED !== "true" || env.OPENAI_MODEL !== "gpt-6.1-terra") {
+  if (!env.OPENAI_API_KEY || env.OPENAI_BUDGET_ENFORCED !== "true" || env.OPENAI_MODEL !== "gpt-5.6-terra") {
     throw Error("Trading model or budget not configured");
   }
   // Claim before external calls so duplicate cron deliveries cannot double spend.

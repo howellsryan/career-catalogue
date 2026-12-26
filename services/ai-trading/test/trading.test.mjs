@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { parseBars, headlines, symbols, indexBars } from "../src/market.js";
 import { initial, settle, decide, shortlist, validate, signal } from "../src/trader.js";
@@ -8,7 +9,7 @@ import { reserve } from "../src/budget.js";
 
 const day = "2026-10-23";
 const symbol = "HSBA.L";
-const env = { OPENAI_API_KEY: "test", OPENAI_MODEL: "gpt-6.1-terra", OPENAI_BUDGET_ENFORCED: "true" };
+const env = { OPENAI_API_KEY: "test", OPENAI_MODEL: "gpt-5.6-terra", OPENAI_BUDGET_ENFORCED: "true" };
 const timestamp = Array.from({ length: 21 }, (_, i) => Date.parse(day) / 1000 - (20 - i) * 86400);
 const result = {
   meta: { symbol, exchangeName: "LSE", currency: "GBp", instrumentType: "EQUITY", regularMarketTime: timestamp.at(-1) },
@@ -71,6 +72,8 @@ test("shortlist and bounded model request exclude raw history, URLs and ledger",
   const all = Object.fromEntries(symbols.map((s, i) => [s, [...bars.slice(0,-1), { ...bars.at(-1), close: 100000 - i * 100 }]]));
   const send = async (_, options) => {
     const body = JSON.parse(options.body);
+    assert.equal(body.model, "gpt-5.6-terra");
+    assert.equal(body.tools, undefined);
     const input = JSON.parse(body.input);
     assert.equal(input.shares.length, 8);
     assert.equal(input.cashGBP, 1000);
@@ -183,4 +186,10 @@ test("an old gap drops the long return without dropping a fresh holding", () => 
   const history = parseBars(data, symbol, day, bars.at(-2).day);
   assert.equal(history.length, 21);
   assert.equal(signal(history).quarter, null);
+});
+
+test("deployment uses the complimentary Terra model and rejects other models before starting", async () => {
+  const config = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+  assert.equal(config.vars.OPENAI_MODEL, "gpt-5.6-terra");
+  await assert.rejects(run({}, { ...env, OPENAI_MODEL: "gpt-6.1-terra" }, day), /model or budget not configured/);
 });

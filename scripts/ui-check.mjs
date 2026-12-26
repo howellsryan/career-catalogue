@@ -43,7 +43,7 @@ const fact = {
 };
 
 const session = {
-  day: "2026-01-07", cash: 8000000, total: 10050000, model: "gpt-6.1-terra",
+  day: "2026-01-07", cash: 8000000, total: 10050000, model: "gpt-5.6-terra",
   benchmark: 10020000, fees: 12000, drawdown: -0.013,
   analysis: [{ symbol: "HSBA.L", week: 0.2, month: 1, quarter: 3, volume: 0.7, dailyVolatility: 1, fromHigh: -1 }],
   positions: { "HSBA.L": { shares: 20, price: 102500 } },
