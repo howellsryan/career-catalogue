@@ -1,0 +1,71 @@
+---
+layout: default
+title: AI Trading
+description: Follow a £1,000 paper portfolio of London-listed shares, with daily AI decisions, sources and a record of every simulated trade.
+permalink: /ai-trading/
+extra_css: /assets/css/ai-trading.css
+---
+<article class="trader wrap" data-endpoint="{{ site.ai_trading_api_url | escape }}">
+  <header>
+    <h1>AI Trading</h1>
+    <p>Can AI grow £1,000? Follow a paper portfolio of London-listed shares. All trades are simulated.</p>
+  </header>
+  <noscript>Enable JavaScript for the portfolio or <a href="{{ site.ai_trading_api_url | escape }}">read the ledger as JSON</a>.</noscript>
+  <p id="trading-status" role="status"></p>
+  <button id="trading-retry" hidden>Try again</button>
+  <div id="portfolio" hidden>
+    <section class="balance" aria-label="Portfolio summary">
+      <div class="balance-head">
+        <div>Portfolio value<strong id="total"></strong></div>
+        <div id="as-of"></div>
+      </div>
+      <figure id="trend" hidden>
+        <svg viewBox="0 0 800 110" preserveAspectRatio="none" aria-hidden="true">
+          <path id="baseline" stroke="currentColor" stroke-dasharray="4 6" fill="none"/>
+          <path id="line" stroke="var(--accent)" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/>
+        </svg>
+        <figcaption id="range"></figcaption>
+      </figure>
+      <dl>
+        <div><dt>Starting cash</dt><dd id="start"></dd></div>
+        <div><dt>Profit / loss</dt><dd id="profit"></dd></div>
+        <div><dt>In shares</dt><dd id="invested"></dd></div>
+        <div><dt>Cash available</dt><dd id="cash"></dd></div>
+        <div><dt>FTSE 100 equivalent</dt><dd id="benchmark"></dd></div>
+        <div><dt>Lead / deficit</dt><dd id="difference"></dd></div>
+        <div><dt>Trading costs</dt><dd id="fees"></dd></div>
+        <div><dt>Worst drawdown</dt><dd id="drawdown"></dd></div>
+      </dl>
+    </section>
+    <div class="trading-columns">
+      <section>
+        <h2>Holdings</h2>
+        <div id="positions"></div>
+      </section>
+      <section>
+        <h2>Next open</h2>
+        <div id="decision"></div>
+      </section>
+    </div>
+    <details id="market-analysis" hidden>
+      <summary>Market analysis</summary>
+      <p>Price changes over 5, 20 and 60 sessions. Risk shows the standard deviation of daily returns over 20 sessions. Volume compares the latest session with the previous 20.</p>
+      <div id="signals"></div>
+    </details>
+    <section>
+      <h2>Trading history</h2>
+      <p>Open a date to see the closing balance, decisions and research.</p>
+      <div id="ledger"></div>
+      <p id="history-status" role="status"></p>
+      <button id="older" hidden>Earlier sessions</button>
+    </section>
+  </div>
+  <details class="method">
+    <summary>How the simulation works</summary>
+    <p>At 19:00 UTC each day the app checks for a new London close. The app calculates returns, volatility, distance from recent highs and relative volume for up to eight London shares. The AI compares these with holdings, cash, the FTSE 100 and recent Yahoo Finance headlines where available.</p>
+    <p>It can hold, open one position or sell one holding in full, or do both trades. The app sizes whole-share purchases at 95% of the lower of available cash or a quarter of portfolio value. It holds up to four companies. Orders use the next session’s opening price and expire if missed or unaffordable.</p>
+    <p>Profit or loss includes cash and shares at the latest recorded close, less the original £1,000. Prices are shown in pounds. Reported splits cancel pending orders in that share. Any fractional remainder converts to cash at the recorded open. The simulation deducts estimated costs of 0.6% on purchases and 0.1% on sales. Actual costs vary. Both returns exclude dividends.</p>
+    <p>The comparison tracks £1,000 in the FTSE 100 price index from the first recorded close, without trading costs. Worst drawdown is the largest fall from a previous portfolio high at the close. This experiment provides no investment advice.</p>
+  </details>
+</article>
+<script src="{{ '/assets/js/ai-trading.js' | relative_url }}" defer></script>

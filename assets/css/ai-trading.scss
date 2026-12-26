@@ -1,0 +1,50 @@
+---
+---
+.trader {
+  max-width: 66rem;
+  padding-block: var(--space-7);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  h1 { margin: 0; font-size: #{"clamp(2.6rem, 7vw, 4rem)"}; font-weight: 780; font-stretch: 80%; line-height: 1; }
+  h2 { margin: 0; font-size: var(--step-2); font-weight: 750; font-stretch: 88%; margin-bottom: var(--space-3); }
+  p { max-width: var(--measure); margin: var(--space-3) 0; }
+  p:empty { margin: 0; }
+  header p, dt, small, figcaption, #as-of { color: var(--text-muted); }
+  header p { font-size: var(--step-1); }
+  strong, small { display: block; }
+  section, .method { margin-top: var(--space-6); }
+  .balance {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: #{"clamp(1rem, 3vw, 2rem)"};
+    box-shadow: var(--shadow-sm);
+  }
+  .balance-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+  #total { font-size: #{"clamp(2.25rem, 6vw, 3.6rem)"}; font-stretch: 85%; line-height: 1.2; }
+  figure { margin: var(--space-4) 0 0; }
+  svg { width: 100%; height: 7rem; color: var(--text-muted); }
+  figcaption, dt, small { font-size: var(--step--1); }
+  dl, .trading-columns { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  dl { padding-top: var(--space-4); margin: var(--space-5) 0 0; border-top: 1px solid var(--border); }
+  dd { margin: 0; font-size: var(--step-1); font-weight: 650; }
+  .trading-columns { column-gap: var(--space-7); row-gap: 0; }
+  #positions div, details { border-top: 1px solid var(--border-strong); padding-block: var(--space-2); }
+  b { float: right; }
+  #positions strong { display: inline; }
+  summary { cursor: pointer; padding-block: var(--space-3); font-weight: 650; }
+  summary span { display: block; font-weight: 450; }
+  a { display: block; padding-block: var(--space-2); min-height: 44px; }
+  button { background: var(--accent); color: var(--bg); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius); cursor: pointer; font: inherit; }
+  @media (min-width: 800px) {
+    dl { grid-template-columns: 1fr 1.5fr 1fr 1fr; }
+    summary span { margin-left: 11rem; }
+    summary span:first-child { margin-top: -1.5em; }
+  }
+  @media (max-width: 680px) {
+    .trading-columns { display: block; }
+    dd { font-size: var(--step-0); }
+    summary span { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+  }
+}
