@@ -5,4 +5,5 @@
 - { title: Practice, url: /practice/, section: true }
 - { title: Topics, url: /tags/ }
 - { title: Daily Fact, url: /daily-fact/ }
+- { title: AI Trading, url: /ai-trading/ }
 - { title: About, url: /about/ }

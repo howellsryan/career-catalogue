@@ -25,7 +25,7 @@ const { values: options } = parseArgs({ options: { pages: { type: "string" }, sh
 const root = fileURLToPath(new URL("../_site", import.meta.url));
 const base = "/career-catalogue";
 const pages = options.pages?.split(",") ?? [
-  "/", "/products/", "/practice/", "/tags/", "/about/", "/daily-fact/",
+  "/", "/products/", "/practice/", "/tags/", "/about/", "/daily-fact/", "/ai-trading/",
   "/squad-based-agentic-workflow/", "/fuzzy-search-with-levenshtein/", "/radical-candour/", "/live-in-the-present/", "/definition-of-done/", "/pocketrpg-deepdive/", "/benchmarking-jev/",
   "/practice/retro/", "/practice/forecast/", "/practice/health/", "/practice/one-to-ones/", "/practice/room/",
   "/practice/work-brief/", "/practice/fuzzy-search/", "/practice/experiment/", "/practice/demo/",
@@ -40,6 +40,18 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 const fact = {
   schema_version: 1, id: "2026-01-02", fact_date: "2026-01-02", title: "Honey found in ancient tombs is still edible", fact: "Sealed honey resists spoiling because it holds little water and is naturally acidic.",
   explanation: "Microbes need water to grow. Honey draws it out of them.", category: "nature",
+};
+
+const session = {
+  day: "2026-01-07", cash: 8000000, total: 10050000, model: "gpt-6.1-terra",
+  positions: { "HSBA.L": { shares: 20, price: 102500 } },
+  trades: [{ side: "buy", symbol: "HSBA.L", shares: 20, price: 100000, value: 2000000 }],
+  orders: [], cancelled: [], adjustments: [], reason: "The recent gains came on low volume. Hold and watch for a reversal.",
+  sources: [{ title: "HSBC price history", url: "https://uk.finance.yahoo.com/quote/HSBA.L/history/" }]
+};
+const portfolio = {
+  initial: 10000000, companies: { "HSBA.L": "HSBC" }, before: "2026-01-06",
+  days: [session, { ...session, day: "2026-01-06", total: 10000000, cash: 10000000, trades: [] }]
 };
 
 const server = createServer((request, response) => {
@@ -83,7 +95,7 @@ async function check(browser, { path, viewport, theme }) {
     if (response.url().startsWith(origin) && response.status() >= 400) problems.push(`${response.status()} ${response.url()}`);
   });
   await page.route((url) => url.origin !== origin && !/^fonts\./.test(url.hostname), (route) => route.fulfill({
-    json: route.request().url().endsWith("/facts") ? { schema_version: 1, facts: [fact], next_before: null } : fact,
+    json: route.request().url().endsWith("/portfolio") ? portfolio : route.request().url().endsWith("/facts") ? { schema_version: 1, facts: [fact], next_before: null } : fact,
     headers: { "access-control-allow-origin": "*" },
   }));
   await page.goto(`${origin}${base}${path}`, { waitUntil: "load" });
@@ -106,6 +118,34 @@ async function check(browser, { path, viewport, theme }) {
 
 // Behaviour that only exists once the scripts run. Each returns what went wrong.
 const interactions = {
+  async "trading ledger"(page) {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 850 });
+      let response = {};
+      await page.route("**/v1/portfolio*", route => route.fulfill({
+        json: response, headers: { "access-control-allow-origin": "*" }
+      }));
+      await page.goto(origin + base + "/ai-trading/");
+      await page.locator("#trading-retry").waitFor();
+      response = { ...portfolio, days: [], before: null };
+      await page.locator("#trading-retry").click();
+      await page.locator("#portfolio").waitFor();
+      assert.equal(await page.locator("#total").innerText(), "£1,000.00");
+      response = portfolio;
+      await page.reload();
+      await page.locator("#older").waitFor();
+      assert.equal(await page.locator("#profit").innerText(), "+£5.00 (0.50%)");
+      const first = page.locator("#ledger summary").first();
+      assert.match(await first.innerText(), /HSBA.L at £10.00/);
+      await first.press("Enter");
+      await page.locator("#ledger a").first().waitFor();
+      response = { ...portfolio, days: [{ ...session, day: "2026-01-05" }], before: null };
+      await page.locator("#older").click();
+      await page.locator("#older").waitFor({ state: "hidden" });
+      assert.equal(await page.locator("#ledger summary").count(), 3);
+      await page.unroute("**/v1/portfolio*");
+    }
+  },
   async "home filters"(page) {
     await page.goto(`${origin}${base}/`);
     const visible = () => page.locator("#post-list > .entry:visible").count();
@@ -131,6 +171,10 @@ const interactions = {
     assert.ok(await spines.nth(1).evaluate((spine) => spine === document.activeElement), "arrow key moves along the shelf");
   },
   async "phone menu"(page) {
+    await page.setViewportSize({ width: 860, height: 844 });
+    await page.goto(`${origin}${base}/`);
+    const toggle = await page.locator("#theme-toggle").boundingBox();
+    assert.ok(toggle.x + toggle.width <= 860, "desktop navigation fits at the breakpoint");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${origin}${base}/`);
     const nav = page.getByRole("navigation", { name: "Primary" });

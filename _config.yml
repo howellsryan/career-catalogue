@@ -12,6 +12,7 @@ baseurl: "/career-catalogue"
 url: "https://howellsryan.github.io"
 
 daily_fact_api_url: "https://fascinating-fact.rlh.workers.dev/v1/fact"
+ai_trading_api_url: "https://ai-trading.rlh.workers.dev/v1/portfolio"
 
 # Pretty, stable post URLs: /career-catalogue/radical-candour/
 permalink: /:title/

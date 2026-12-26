@@ -242,6 +242,9 @@ button, input, select, textarea { font: inherit; }
   .site-nav__list a:hover { color: var(--text); }
   .site-nav__list a[aria-current] { color: var(--text); box-shadow: inset 0 -3px 0 0 var(--accent); }
 }
+@media (min-width: 860px) and (max-width: 980px) {
+  .site-nav__list a { padding-inline: 0.4rem; }
+}
 
 /* ---------- Home: hero and shelf ---------- */
 .hero__inner { padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(0.75rem, 2vw, 1.25rem); }
