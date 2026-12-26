@@ -1,5 +1,5 @@
-import { market } from "./market.js";
-import { initial, settle, decide } from "./trader.js";
+import { market, symbols } from "./market.js";
+import { initial, settle, decide, shortlist } from "./trader.js";
 
 export async function run(storage, env, day, load = market, research = decide) {
   if (!env.OPENAI_API_KEY || env.OPENAI_BUDGET_ENFORCED !== "true" || env.OPENAI_MODEL !== "gpt-6.1-terra") {
@@ -14,16 +14,17 @@ export async function run(storage, env, day, load = market, research = decide) {
   if (!claimed) return;
   const previous = await storage.get("latest") ?? initial;
   const quotes = await load(day, previous);
-  if (!Object.keys(quotes).length) {
+  if (!symbols.some(symbol => quotes[symbol])) {
     console.warn("No current market session", day);
     return;
   }
   const account = settle(previous, day, quotes);
+  account.analysis = shortlist(account, quotes);
   try {
     Object.assign(account, await research(env, account, quotes), { model: env.OPENAI_MODEL });
-  } catch {
+  } catch (error) {
     // A model failure must not erase fills or prevent marking at today's close.
-    console.warn("No valid AI decision", day);
+    console.warn("No valid AI decision", day, error.name);
     account.reason = "No valid AI decision was available. No new orders were placed.";
   }
   await storage.put({ latest: account, ["day:" + day]: account });

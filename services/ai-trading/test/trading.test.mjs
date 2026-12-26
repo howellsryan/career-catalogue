@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBars, headlines, symbols } from "../src/market.js";
-import { initial, settle, decide, shortlist, validate } from "../src/trader.js";
+import { parseBars, headlines, symbols, indexBars } from "../src/market.js";
+import { initial, settle, decide, shortlist, validate, signal } from "../src/trader.js";
 import { run, history } from "../src/job.js";
+
+import { reserve } from "../src/budget.js";
 
 const day = "2026-10-23";
 const symbol = "HSBA.L";
@@ -42,13 +44,14 @@ test("only recent HTTPS news from the feed", () => {
 test("size at close, buy at next open, mark loss and sell at subsequent open", () => {
   assert.equal(pending.orders[0].shares, 23);
   const bought = settle(pending, next, nextQuotes);
-  assert.equal(bought.cash, initial.cash - 23 * 101000);
-  assert.equal(bought.total, initial.cash - 23 * 2000);
+  assert.equal(bought.cash, initial.cash - 23 * 101000 - 13938);
+  assert.equal(bought.total, initial.cash - 23 * 2000 - 13938);
   const sell = validate(plan, bought, nextQuotes, shortlist(bought, nextQuotes));
   const sold = settle({ ...bought, ...sell }, "2026-10-27", {
     [symbol]: [...nextQuotes[symbol], { open: 105000, close: 104000 }]
   });
-  assert.equal(sold.cash, initial.cash + 23 * 4000);
+  assert.equal(sold.cash, initial.cash + 23 * 4000 - 13938 - 2415);
+  assert.equal(sold.fees, 13938 + 2415);
   assert.deepEqual(sold.positions, {});
   assert.equal(sold.total, sold.cash);
   assert.throws(() => settle(bought, "2026-10-27", {}));
@@ -68,18 +71,19 @@ test("shortlist and bounded model request exclude raw history, URLs and ledger",
   const all = Object.fromEntries(symbols.map((s, i) => [s, [...bars.slice(0,-1), { ...bars.at(-1), close: 100000 - i * 100 }]]));
   const send = async (_, options) => {
     const body = JSON.parse(options.body);
-    const rows = JSON.parse(body.input);
-    assert.equal(rows.length, 3);
-    assert.equal(body.max_output_tokens, 256);
-    assert.equal(body.reasoning.effort, "none");
-    assert.doesNotMatch(body.input, /https|cash|open|close|trades/);
+    const input = JSON.parse(body.input);
+    assert.equal(input.shares.length, 8);
+    assert.equal(input.cashGBP, 1000);
+    assert.equal(body.max_output_tokens, 4000);
+    assert.equal(body.reasoning.effort, "medium");
+    assert.doesNotMatch(body.input, /https|open|close|trades/);
     return Response.json({ status: "completed", output: [{ type: "message",
       content: [{ type: "output_text", text: JSON.stringify(plan) }] }] });
   };
-  const decision = await decide(env, account, all, send, async () => ({ title: "Test", url: "https://example.com" }));
+  const decision = await decide(env, account, all, send, async () => [{ day, title: "Test", url: "https://example.com" }]);
   assert.deepEqual(decision.orders, pending.orders);
   assert.equal(decision.sources.length, 2);
-  for (const picks of [[symbol, symbol], ["unknown"], [symbols[7]], [symbols[0], symbol]]) {
+  for (const picks of [[symbol, symbol], ["unknown"], [symbols[0], symbol]]) {
     assert.throws(() => validate({ ...plan, picks }, account, all, shortlist(account, all)));
   }
 });
@@ -126,4 +130,57 @@ test("a reverse split adjusts the holding, credits the remainder and expires out
   assert.equal(after.total, 249763);
   assert.equal(after.cancelled.length, 1);
   assert.equal(parseBars({ ...result, events }, symbol, day, day).at(-1).split, undefined);
+});
+
+test("byte ceiling, conservative token reservation and budget block before dispatch", async () => {
+  assert.equal(reserve("é".repeat(20000)), 48096);
+  assert.throws(() => reserve("é".repeat(20001)));
+  assert.throws(() => reserve("ok", "1000001"));
+  let calls = 0;
+  await assert.rejects(decide({ ...env, OPENAI_DAILY_TOKEN_BUDGET: "900" },
+    account, quotes, () => calls++, async () => []), /exceeds budget/);
+  assert.equal(calls, 0);
+});
+
+test("unchanged prices, volume comparison and 60-session return", () => {
+  assert.deepEqual(signal(bars), { week: 0, month: 0, quarter: null, dailyVolatility: 0, fromHigh: 0, volume: 1 });
+  const history = Array.from({ length: 61 }, () => ({ close: 100, volume: 5 }));
+  history[60] = { close: 90, volume: 15 };
+  const data = signal(history);
+  assert.equal(data.quarter, -10);
+  assert.equal(data.fromHigh, -10);
+  assert.equal(data.dailyVolatility, 2.24);
+  assert.equal(data.volume, 3);
+});
+
+test("index is optional, aligned by start date and never a trade candidate", () => {
+  const index = indexBars({ ...result, meta: { ...result.meta, symbol: "^FTSE", instrumentType: "INDEX" } }, day);
+  assert.throws(() => indexBars(result, day));
+  assert.throws(() => indexBars({ ...result, meta: { ...result.meta, symbol: "^FTSE", instrumentType: "INDEX" } }, next));
+  const data = { ...nextQuotes, index: [...index, { day: next, close: 1020 }] };
+  const marked = settle(pending, next, data);
+  assert.equal(marked.benchmark, 10200000);
+  assert.equal(marked.drawdown, marked.total / initial.total - 1);
+  assert.equal(shortlist(marked, data).length, 1);
+  const missing = settle(marked, "2026-10-27", quotes);
+  assert.equal(missing.benchmark, null);
+  assert.equal(missing.indexStart, 1000);
+});
+
+test("watch-only ideas cannot breach four holdings or the cash limit", () => {
+  const positions = Object.fromEntries(symbols.slice(-4).map(s => [s, { shares: 5 }]));
+  for (const state of [{ ...account, positions }, { ...account, cash: 10 }]) {
+    assert.throws(() => validate(plan, state, quotes, shortlist(state, quotes)), /Unknown pick/);
+  }
+  const tight = settle({ ...pending, cash: 23 * 101000 }, next, nextQuotes);
+  assert.equal(tight.trades.length, 0);
+});
+
+test("an old gap drops the long return without dropping a fresh holding", () => {
+  const data = structuredClone(result);
+  data.timestamp.unshift(timestamp[0] - 86400);
+  for (const series of Object.values(data.indicators.quote[0])) series.unshift(null);
+  const history = parseBars(data, symbol, day, bars.at(-2).day);
+  assert.equal(history.length, 21);
+  assert.equal(signal(history).quarter, null);
 });

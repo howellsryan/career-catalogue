@@ -5,6 +5,7 @@
   "workers_dev": true,
   "vars": {
     "OPENAI_MODEL": "gpt-6.1-terra",
+    "OPENAI_DAILY_TOKEN_BUDGET": "1000000",
     "OPENAI_BUDGET_ENFORCED": "false"
   },
   "durable_objects": {

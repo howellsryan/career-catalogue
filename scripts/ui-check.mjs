@@ -44,6 +44,8 @@ const fact = {
 
 const session = {
   day: "2026-01-07", cash: 8000000, total: 10050000, model: "gpt-6.1-terra",
+  benchmark: 10020000, fees: 12000, drawdown: -0.013,
+  analysis: [{ symbol: "HSBA.L", week: 0.2, month: 1, quarter: 3, volume: 0.7, dailyVolatility: 1, fromHigh: -1 }],
   positions: { "HSBA.L": { shares: 20, price: 102500 } },
   trades: [{ side: "buy", symbol: "HSBA.L", shares: 20, price: 100000, value: 2000000 }],
   orders: [], cancelled: [], adjustments: [], reason: "The recent gains came on low volume. Hold and watch for a reversal.",
@@ -135,14 +137,18 @@ const interactions = {
       await page.reload();
       await page.locator("#older").waitFor();
       assert.equal(await page.locator("#profit").innerText(), "+£5.00 (0.50%)");
+      assert.equal(await page.locator("#difference").innerText(), "+£3.00");
+      await page.locator("#market-analysis summary").press("Enter");
+      assert.match(await page.locator("#signals").innerText(), /Volume 0.7×/);
       const first = page.locator("#ledger summary").first();
       assert.match(await first.innerText(), /HSBA.L at £10.00/);
       await first.press("Enter");
+      await page.locator("#ledger details details summary").first().press("Enter");
       await page.locator("#ledger a").first().waitFor();
       response = { ...portfolio, days: [{ ...session, day: "2026-01-05" }], before: null };
       await page.locator("#older").click();
       await page.locator("#older").waitFor({ state: "hidden" });
-      assert.equal(await page.locator("#ledger summary").count(), 3);
+      assert.equal(await page.locator("#ledger > details > summary").count(), 3);
       await page.unroute("**/v1/portfolio*");
     }
   },

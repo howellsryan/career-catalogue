@@ -17,12 +17,16 @@
     if (!day.orders.length && day.model) target.append(node("strong", "Hold"));
     target.append(node("p", day.reason));
     if (day.model) target.append(node("small", "Research reviewed by " + day.model));
+    if (!day.sources.length) return;
+    const links = document.createElement("details");
+    links.append(node("summary", "Research sources (" + day.sources.length + ")"));
+    target.append(links);
     for (const source of day.sources) {
       if (new URL(source.url).protocol !== "https:") continue;
       const link = node("a", source.title);
       link.href = source.url;
       link.rel = "noreferrer";
-      target.append(link);
+      links.append(link);
     }
   }
 
@@ -35,6 +39,23 @@
     el("profit").textContent = (profit > 0 ? "+" : "") + money(profit) + " (" + (profit / initial * 100).toFixed(2) + "%)";
     el("cash").textContent = money(latest.cash);
     el("invested").textContent = money(latest.total - latest.cash);
+    const hasIndex = Number.isFinite(latest.benchmark);
+    const difference = latest.total - latest.benchmark;
+    el("benchmark").textContent = hasIndex ? money(latest.benchmark) : "—";
+    el("difference").textContent = hasIndex ? (difference > 0 ? "+" : "") + money(difference) : "—";
+    el("fees").textContent = money(latest.fees ?? 0);
+    el("drawdown").textContent = ((latest.drawdown ?? 0) * 100).toFixed(2) + "%";
+    el("market-analysis").hidden = !latest.analysis?.length;
+    el("signals").replaceChildren();
+    for (const row of latest.analysis ?? []) {
+      const line = node("p", "");
+      const percent = value => value == null ? "—" : value + "%";
+      line.append(node("strong", companies[row.symbol]),
+        [row.week, row.month, row.quarter].map(percent).join(" / "),
+        node("small", "Risk " + percent(row.dailyVolatility) + " · Volume " +
+          (row.volume == null ? "—" : row.volume + "×") + " · From 21-session high " + percent(row.fromHigh)));
+      el("signals").append(line);
+    }
     if (days.length > 1) {
       const values = days.map(day => day.total).reverse();
       const low = Math.min(initial, ...values);
@@ -71,6 +92,9 @@
     }
     if (!day.trades.length) label.append(node("span", "No trades"));
     details.append(label, node("p", "Closing value " + money(day.total) + " · Cash " + money(day.cash)));
+    for (const item of day.trades) {
+      if (item.fee != null) details.append(node("p", item.symbol + " trading cost " + money(item.fee)));
+    }
     for (const split of day.adjustments) {
       details.append(node("p", split.symbol + " · " + split.numerator + " for " + split.denominator +
         " split · Fractional share credit " + money(split.credit)));

@@ -29,14 +29,18 @@ export function parseBars(result, symbol, day, previousDay) {
     throw Error("Wrong instrument or stale quote");
   }
   const quote = indicators.quote[0];
-  const bars = timestamp.map((time, i) => ({
-    day: dateOf(time * 1000), open: price(quote.open[i]), close: price(quote.close[i]), volume: quote.volume[i]
-  }));
+  // An older missing bar should suppress the long return, not freeze today's ledger.
+  const bars = [];
+  for (let i = timestamp.length - 1; i >= 0 && bars.length < 61; i--) {
+    if (quote.open[i] == null || quote.close[i] == null || quote.volume[i] == null) break;
+    bars.unshift({ day: dateOf(timestamp[i] * 1000), open: price(quote.open[i]),
+      close: price(quote.close[i]), volume: quote.volume[i] });
+  }
   if (bars.length < 21 || bars.at(-1).day !== day || !bars.at(-1).volume ||
       bars.some((bar, i) => !Number.isSafeInteger(bar.volume) || bar.volume < 0 || (i && bars[i-1].day >= bar.day))) {
     throw Error("Incomplete price history");
   }
-  if (previousDay && previousDay < bars[0].day) throw Error("Missing corporate action history");
+  if (previousDay && previousDay < dateOf(timestamp[0] * 1000)) throw Error("Missing corporate action history");
   for (const split of Object.values(events?.splits ?? {})) {
     const splitDay = dateOf(split.date * 1000);
     if (!previousDay || splitDay <= previousDay || splitDay > day) continue;
@@ -46,7 +50,7 @@ export function parseBars(result, symbol, day, previousDay) {
     }
     bars.at(-1).split = { numerator, denominator };
   }
-  return bars.slice(-21);
+  return bars;
 }
 
 export function headlines(xml, now) {
@@ -67,7 +71,7 @@ export async function market(day, previous) {
 
   await Promise.all(symbols.map(async symbol => {
     try {
-      const response = await request("https://query1.finance.yahoo.com/v8/finance/chart/" + symbol + "?interval=1d&range=3mo&events=splits");
+      const response = await request("https://query1.finance.yahoo.com/v8/finance/chart/" + symbol + "?interval=1d&range=6mo&events=splits");
       const result = (await response.json()).chart.result[0];
       const bars = parseBars(result, symbol, day, previous.positions[symbol] || previous.orders.some(order => order.symbol === symbol) ? previous.day : null);
       quotes[symbol] = bars;
@@ -75,14 +79,33 @@ export async function market(day, previous) {
       console.warn("Market data unavailable", symbol, error.message);
     }
   }));
+  try {
+    const response = await request("https://query1.finance.yahoo.com/v8/finance/chart/%5EFTSE?interval=1d&range=6mo");
+    quotes.index = indexBars((await response.json()).chart.result[0], day);
+  } catch {
+    console.warn("FTSE 100 unavailable");
+  }
   return quotes;
 }
 
 export async function news(symbol) {
   try {
     const rss = await request("https://feeds.finance.yahoo.com/rss/2.0/headline?s=" + symbol + "&region=GB&lang=en-GB");
-    return headlines(await rss.text(), Date.now())[0];
+    return headlines(await rss.text(), Date.now()).slice(0, 2);
   } catch {
-    return undefined;
+    return [];
   }
+}
+
+// Index points, kept separate from tradable pence quotes.
+export function indexBars({ meta, timestamp, indicators }, day) {
+  if (meta.symbol !== "^FTSE" || meta.instrumentType !== "INDEX" || dateOf(meta.regularMarketTime * 1000) !== day) {
+    throw Error("Wrong or stale index");
+  }
+  const bars = timestamp.slice(-61).map((time, i, times) => ({
+    day: dateOf(time * 1000), close: indicators.quote[0].close.at(i - times.length)
+  }));
+  if (bars.length < 21 || bars.at(-1).day !== day || bars.some((bar, i) =>
+      !Number.isFinite(bar.close) || bar.close <= 0 || (i && bars[i-1].day >= bar.day))) throw Error("Bad index");
+  return bars;
 }
